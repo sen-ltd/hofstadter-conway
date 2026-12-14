@@ -98,3 +98,10 @@ node tools/page.mts      # slice runs/*.json into runs/page.json for the page
 ## License
 
 MIT © SEN LLC
+
+<!-- sen-publish:links -->
+## Links
+
+- 🌐 Demo: https://sen.ltd/portfolio/hofstadter-conway/
+- 📝 記事: https://qiita.com/sen-ltd/items/b68f19dfb8e6fc141405
+<!-- /sen-publish:links -->
