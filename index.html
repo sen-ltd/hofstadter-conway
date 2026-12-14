@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Conway's $10,000 sequence at one bit per term: Mallows' 1489 and the epsilon = 1/k table rechecked</title>
+    <meta
+      name="description"
+      content="a(n) = a(a(n-1)) + a(n-a(n-1)). Both lookups only ever move forward, so the recursion is two read cursors over its own difference bits: one bit per term, 2^36 terms streamed in Node. Mallows' 1489, the epsilon = 1/k table (OEIS A095899) and 8 more OEIS b-files rechecked."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141518'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='%23e3b45f'%3E$%3C/text%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Conway's $10,000 sequence <span>one bit per term</span></h1>
+        <p class="sub">
+          <b>a(1) = a(2) = 1, a(n) = a(a(n−1)) + a(n − a(n−1))</b> (OEIS A004001): 1, 1, 2, 2, 3, 4, 4, 4, 5, 6, 7, 7, 8, …
+          At a Bell Labs talk on 15 July 1988 John Conway said a(n)/n → 1/2, offered $100 for any n<sub>0</sub> with
+          |a(n)/n − 1/2| &lt; 1/20 for all n ≥ n<sub>0</sub>, and $10,000 for the smallest one (he meant $1,000). Colin
+          Mallows found it: the last n that misses is <b>1489</b>.
+        </p>
+        <p class="sub" id="lede"></p>
+      </header>
+
+      <div id="wrap">
+        <div class="stage">
+          <h3>two cursors <span class="dim">— hover a term: which earlier bit decides the next step?</span></h3>
+          <div class="panel">
+            <div id="bits" class="bits"></div>
+            <div class="legend">
+              <span><b style="background: rgba(227, 180, 95, 0.6)"></b>a(n), with d(n) = a(n) − a(n−1) below</span>
+              <span><b style="background: rgba(127, 182, 224, 0.6)"></b>cursor p = a(n−1)</span>
+              <span><b style="background: rgba(214, 160, 216, 0.6)"></b>cursor q = n − a(n−1)</span>
+            </div>
+            <div id="explain" class="dim">
+              p + q = n, and a step d(n) is 0 or 1, so from n to n+1 exactly one cursor moves: d(n+1) = d(n) ? d(p+1) : d(q+1).
+            </div>
+          </div>
+
+          <h3>a(n)/n − 1/2, octave by octave <span class="dim">— each curve is one range 2<sup>m</sup> ≤ n &lt; 2<sup>m+1</sup></span></h3>
+          <div class="panel">
+            <div class="controls">
+              <label class="sel">ε = 1/<select id="kSel"></select></label>
+              <span id="kOut" class="mono"></span>
+            </div>
+            <canvas id="humps" width="1280" height="520" aria-label="a(n)/n - 1/2 per octave"></canvas>
+            <p id="humpNote" class="small dim"></p>
+          </div>
+
+          <h3>the peak of each octave <span class="dim">— and how slowly it falls</span></h3>
+          <div class="panel">
+            <canvas id="peaks" width="1280" height="360" aria-label="octave peaks"></canvas>
+            <p id="peakNote" class="small dim"></p>
+          </div>
+
+          <h3>run it here <span class="dim">— the same bit-stream engine in a Web Worker</span></h3>
+          <div class="panel">
+            <div class="controls">
+              <label class="sel">up to n = <select id="runN"></select></label>
+              <button id="run" class="primary">Run</button>
+            </div>
+            <div id="runOut" class="dim">
+              Pick a size. The worker keeps a Uint32Array of 0.55·N bits, writes d(n) as it goes and reads it back through
+              the two cursors. No array of values, no hash, no recursion.
+            </div>
+            <div id="runStats" class="stats" hidden></div>
+          </div>
+        </div>
+
+        <div class="side">
+          <h3>ε = 1/k <span class="dim">— last n with a(n)/n − 1/2 ≥ 1/k (A095899)</span></h3>
+          <div class="panel"><div class="scroll"><table id="epsTable"></table></div></div>
+          <h3>octaves <span class="dim">— Node run</span></h3>
+          <div class="panel"><div class="scroll"><table id="octTable"></table></div></div>
+          <h3>OEIS b-files <span class="dim">— rechecked on a plain array</span></h3>
+          <div class="panel"><div class="scroll"><table id="oeisTable"></table></div></div>
+          <h3>published claims <span class="dim">— rechecked</span></h3>
+          <div class="panel"><div id="checks" class="scroll"></div></div>
+        </div>
+      </div>
+
+      <footer>
+        Source, engine and data:
+        <a href="https://github.com/sen-ltd/hofstadter-conway">github.com/sen-ltd/hofstadter-conway</a> · MIT · SEN LLC
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

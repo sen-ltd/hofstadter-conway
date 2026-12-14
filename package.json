@@ -1,0 +1,23 @@
+{
+  "name": "hofstadter-conway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Hofstadter-Conway $10,000 sequence (A004001) streamed at one bit per term: both lookups in a(a(n-1)) + a(n-a(n-1)) only ever move forward, so the whole recursion is two read cursors over its own difference bits. Mallows' 1489 and OEIS rechecked. TypeScript, no runtime deps.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "census": "node --max-old-space-size=4000 tools/census.mts",
+    "verify": "node tools/verify.mts",
+    "page": "node tools/page.mts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.5"
+  },
+  "license": "MIT"
+}
